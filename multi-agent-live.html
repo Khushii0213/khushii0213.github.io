@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent Research Platform | Live browser demo</title>
+<meta name="description" content="Ask questions about the sample documents and inspect source citations and live research steps.">
+<style>
+  :root { color-scheme: light; --ink: #16263a; --muted: #4d6277; --line: #d6e0ea; --surface: #fff; --wash: #f2f6f9; --accent: #075f59; --accent-light: #e9f6f3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, sans-serif; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  :focus-visible { outline: 3px solid #287de0; outline-offset: 4px; }
+  button { font: inherit; }
+  .wrap { width: min(1100px, calc(100% - 2rem)); margin-inline: auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 1.6rem; padding-block: 1rem; }
+  .top strong { font-size: .88rem; letter-spacing: .04em; }
+  .top a { font-size: .88rem; font-weight: 650; }
+  .hero { background: #12293b; color: #fff; padding-block: clamp(1.8rem, 5vw, 4rem); }
+  .hero p { color: #d5e6ec; max-width: 58ch; margin: .8rem 0 0; }
+  h1, h2, h3 { line-height: 1.16; margin: 0; }
+  h1 { font-size: clamp(2rem, 6vw, 3.9rem); letter-spacing: -.055em; max-width: 21ch; }
+  h2 { font-size: clamp(1.35rem, 3.5vw, 1.85rem); letter-spacing: -.025em; }
+  h3 { font-size: 1.13rem; }
+  main { padding-block: 1.4rem 3rem; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(248px, .45fr); gap: 1rem; align-items: start; }
+  .intro { grid-column: 1 / -1; margin-bottom: .2rem; }
+  .ask-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .55rem; margin-top: .85rem; }
+  .ask-form label { grid-column: 1 / -1; font-weight: 650; }
+  .ask-form input { min-height: 2.9rem; width: 100%; min-width: 0; padding: .65rem .8rem; border: 1px solid #a4b6c7; border-radius: .65rem; background: var(--surface); color: var(--ink); font: inherit; }
+  .ask-form button { min-height: 2.9rem; padding: .65rem 1rem; border: 1px solid var(--accent); border-radius: .65rem; background: var(--accent); color: #fff; font-weight: 650; cursor: pointer; }
+  .ask-form button:hover { background: #064d48; }
+  #question-status { grid-column: 1 / -1; min-height: 1.1em; margin: 0; font-size: .86rem; color: #922b21; }
+  .examples { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .8rem; }
+  .examples button { cursor: pointer; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); color: var(--ink); padding: .62rem .95rem; font-weight: 650; }
+  .examples button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .examples button:hover:not([aria-pressed="true"]) { border-color: var(--accent); color: var(--accent); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .9rem; padding: clamp(1rem, 3vw, 1.5rem); }
+  .answer p { margin-block: .85rem 0; }
+  .answer a { font-weight: 700; }
+  .sources { margin-top: 1.45rem; }
+  .sources h3 { margin-bottom: .7rem; }
+  details { border-block-start: 1px solid var(--line); }
+  details:last-child { border-block-end: 1px solid var(--line); }
+  summary { padding-block: .64rem; cursor: pointer; color: var(--accent); font-weight: 650; overflow-wrap: anywhere; }
+  details p { margin: -.1rem 0 .8rem; color: var(--muted); }
+  .analysis { margin-top: 1.3rem; padding: .75rem .9rem; border-radius: .6rem; background: var(--wash); }
+  .analysis pre { margin: .5rem 0 0; font: .86rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .trace { list-style: none; padding: 0; margin: .85rem 0 0; }
+  .trace li { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; border-top: 1px solid var(--line); padding-block: .52rem; font-size: .9rem; }
+  .trace li.tool { padding-left: 1rem; }
+  .timing { white-space: nowrap; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .subtext { color: var(--muted); font-size: .9rem; margin: .35rem 0 0; }
+  .evaluation { margin-top: 1rem; }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .9rem 0 1rem; }
+  .metric { padding: .8rem .95rem; border-radius: .6rem; background: var(--accent-light); color: #0b554f; }
+  .metric strong { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .metric span { display: block; margin-top: .2rem; font-size: .86rem; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; min-width: 470px; margin-bottom: .85rem; }
+  th, td { text-align: left; padding: .5rem .65rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); }
+  th:last-child, td:last-child { white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 720px) { .workspace { grid-template-columns: minmax(0, 1fr); } .wrap { width: min(1100px, calc(100% - 1.4rem)); } .hero { padding-block: 1.8rem 2rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <strong>Live browser demo</strong>
+    <a href="https://github.com/Khushii0213/multi-agent-ai-research-platform">View project on GitHub</a>
+  </div>
+  <div class="hero">
+    <div class="wrap">
+      <h1>Multi-Agent Research Platform</h1>
+      <p>Ask a question about the bundled documents and follow the answer back to its sources. This JavaScript implementation of the project’s retrieval and extractive answer flow runs in your browser.</p>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript><p>Enable JavaScript to ask questions and view results.</p></noscript>
+  <section class="workspace" aria-labelledby="examples-label">
+    <div class="intro">
+      <h2 id="examples-label">Ask the sample documents</h2>
+      <form id="question-form" class="ask-form">
+        <label for="question-input">Your question</label>
+        <input id="question-input" type="text" maxlength="240" aria-describedby="question-status" autocomplete="off" placeholder="What does a critic agent do?">
+        <button type="submit">Ask</button>
+        <p id="question-status" role="status"></p>
+      </form>
+      <div id="examples" class="examples" role="group" aria-label="Sample questions"></div>
+    </div>
+    <article id="research-result" class="panel" aria-labelledby="question">
+      <h2 id="question" aria-live="polite"></h2>
+      <div id="answer" class="answer"></div>
+      <section id="analysis" class="analysis" aria-labelledby="analysis-label" hidden>
+        <h3 id="analysis-label">Data analysis output</h3>
+        <pre id="analysis-output"></pre>
+      </section>
+      <section id="sources" class="sources" aria-labelledby="citations-label" hidden>
+        <h3 id="citations-label">Cited passages</h3>
+        <div id="citations"></div>
+      </section>
+    </article>
+    <aside class="panel" aria-labelledby="trace-label">
+      <h2 id="trace-label">Live research trace</h2>
+      <p class="subtext">Steps and timings from the latest question.</p>
+      <ol id="trace" class="trace"></ol>
+    </aside>
+  </section>
+  <section class="panel evaluation" aria-labelledby="eval-label">
+    <h2 id="eval-label">Retrieval evaluation</h2>
+    <p class="subtext">Reruns the six bundled test questions in this browser. Source rank measures retrieval quality.</p>
+    <div class="metrics">
+      <div class="metric"><strong id="evaluation-score"></strong><span>Expected source found in the top four</span></div>
+      <div class="metric"><strong id="evaluation-mrr"></strong><span>Mean reciprocal rank</span></div>
+    </div>
+    <details>
+      <summary>View all evaluation questions</summary>
+      <div class="table-wrap" tabindex="0" aria-label="Per-question retrieval results">
+        <table>
+          <thead><tr><th scope="col">Question</th><th scope="col">Expected source</th><th scope="col">Rank</th></tr></thead>
+          <tbody id="evaluation-cases"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script id="corpus-data" type="application/json">{"chunks":[{"id":"ai_research_overview","title":"ai research overview","type":"markdown","text":"# Artificial Intelligence Research Overview\n\n## Introduction\n\nArtificial intelligence (AI) research has accelerated rapidly over the past decade,\ndriven by advances in deep learning, larger and higher-quality datasets, and\nsignificantly greater computational resources. Modern AI systems are now used\nacross healthcare, finance, transportation, scientific discovery, and creative\nindustries.\n\n## Multi-Agent Systems"},{"id":"ai_research_overview","title":"ai research overview","type":"markdown","text":"used\nacross healthcare, finance, transportation, scientific discovery, and creative\nindustries.\n\n## Multi-Agent Systems\n\nMulti-agent AI systems decompose a complex task into specialized roles, such as\na research agent that gathers evidence, a data-analysis agent that processes\nstructured data, a calculation agent that performs precise numeric operations,\na synthesis agent that composes a final answer, a critic agent that reviews the\ndraft for unsupported claims, and a verification agent that checks each claim\nagainst the retrieved evidence. Coordinating these specialized agents through an\norchestrator generally produces more reliable and auditable outputs than a\nsingle monolithic model call, because each stage can be inspected, traced, and\nindependently evaluated.\n\n## Retrieval-Augmented Generation (RAG)"},{"id":"ai_research_overview","title":"ai research overview","type":"markdown","text":"because each stage can be inspected, traced, and\nindependently evaluated.\n\n## Retrieval-Augmented Generation (RAG)\n\nRetrieval-Augmented Generation combines a retrieval system with a generative\nmodel so that answers are grounded in an external knowledge base rather than\nrelying solely on parametric memory. Advanced RAG pipelines typically use\nhybrid retrieval, combining sparse lexical methods like BM25 with dense\nsemantic vector search, and then apply a reranking stage to select the most\nrelevant passages before generation. This hybrid approach captures both exact\nkeyword matches (important for names, codes, and numbers) and semantic\nsimilarity (important for paraphrased or conceptually related queries).\n\n## Reranking"},{"id":"ai_research_overview","title":"ai research overview","type":"markdown","text":"codes, and numbers) and semantic\nsimilarity (important for paraphrased or conceptually related queries).\n\n## Reranking\n\nReranking re-scores an initial candidate set of retrieved passages using a\nmore expensive but more accurate relevance model, often a cross-encoder that\njointly encodes the query and each candidate passage. Reranking typically\nimproves precision at the top of the ranked list, which matters because\ndownstream generation quality is highly sensitive to the relevance of the\npassages placed directly in the prompt context.\n\n## Claim Verification and Confidence Estimation"},{"id":"ai_research_overview","title":"ai research overview","type":"markdown","text":"the relevance of the\npassages placed directly in the prompt context.\n\n## Claim Verification and Confidence Estimation\n\nClaim verification checks each statement produced by a generative system\nagainst retrieved evidence, classifying it as supported, partially supported,\nor unsupported. Confidence estimation aggregates signals such as retrieval\nquality, the proportion of supported claims, and critic feedback into a single\ninterpretable score, which helps end users calibrate how much to trust a given\nanswer, especially in high-stakes decision-support scenarios.\n\n## Observability\n\nObservability in AI systems means capturing structured traces of every agent\nstep, tool call, and model invocation, including timing and inputs/outputs.\nThis is essential for debugging multi-agent pipelines, auditing decisions, and\ncomputing evaluation metrics such as latency and error rates."},{"id":"climate_change_report","title":"climate change report","type":"txt","text":"CLIMATE CHANGE AND RENEWABLE ENERGY: A DECISION-MAKER'S BRIEFING\n\nExecutive Summary\n\nGlobal average temperatures have risen by approximately 1.1 to 1.2 degrees\nCelsius above pre-industrial levels, driven primarily by greenhouse gas\nemissions from fossil fuel combustion, deforestation, and industrial\nprocesses. This briefing summarizes current trends, the role of renewable\nenergy in mitigation strategies, and key decision points for organizations\nevaluating their climate response.\n\nRenewable Energy Adoption"},{"id":"climate_change_report","title":"climate change report","type":"txt","text":"strategies, and key decision points for organizations\nevaluating their climate response.\n\nRenewable Energy Adoption\n\nSolar photovoltaic and wind power have become the cheapest sources of new\nelectricity generation in most regions of the world, with costs falling by\nmore than 80 percent for solar and roughly 55 percent for onshore wind over\nthe last decade. Battery storage costs have also declined sharply, enabling\ngreater integration of intermittent renewable sources into national grids.\nCountries that have invested early in renewable infrastructure now report\nlower marginal costs of electricity generation and reduced exposure to fossil\nfuel price volatility.\n\nEmissions Trends"},{"id":"climate_change_report","title":"climate change report","type":"txt","text":"marginal costs of electricity generation and reduced exposure to fossil\nfuel price volatility.\n\nEmissions Trends\n\nGlobal carbon dioxide emissions from energy production continue to rise in\nabsolute terms in many developing economies, even as emissions intensity\n(emissions per unit of GDP) has fallen in most major economies due to\nefficiency gains and the growing share of renewables in the energy mix.\nTransportation and industrial processes remain the two largest contributors\nto emissions growth in the current decade.\n\nRisks of Inaction"},{"id":"climate_change_report","title":"climate change report","type":"txt","text":"industrial processes remain the two largest contributors\nto emissions growth in the current decade.\n\nRisks of Inaction\n\nDelayed climate action increases the likelihood of crossing critical tipping\npoints, including large-scale ice sheet loss, coral reef collapse, and\ndisruption of major ocean circulation patterns. Economic analyses generally\nfind that the cost of early mitigation investment is substantially lower than\nthe projected cost of adapting to more severe climate impacts later in the\ncentury.\n\nRecommendations for Organizations"},{"id":"climate_change_report","title":"climate change report","type":"txt","text":"projected cost of adapting to more severe climate impacts later in the\ncentury.\n\nRecommendations for Organizations\n\n1. Conduct a baseline emissions inventory across direct operations and supply\n   chains.\n2. Set science-based emissions reduction targets aligned with limiting\n   warming to well below 2 degrees Celsius.\n3. Prioritize investment in renewable energy procurement and energy\n   efficiency measures, which typically offer the fastest payback periods.\n4. Build climate risk assessment into capital allocation and strategic\n   planning processes.\n5. Report progress transparently using recognized frameworks to support\n   comparability and accountability.\n\nConclusion"},{"id":"climate_change_report","title":"climate change report","type":"txt","text":"Report progress transparently using recognized frameworks to support\n   comparability and accountability.\n\nConclusion\n\nThe transition to renewable energy is now primarily an economic and\nimplementation challenge rather than a technological one, given the maturity\nand cost-competitiveness of solar, wind, and storage technologies. Organizations\nthat act early on decarbonization tend to benefit from lower long-term energy\ncosts, improved regulatory positioning, and stronger stakeholder trust."},{"id":"company_financials_summary","title":"company financials (summary)","type":"csv","text":"CSV dataset 'company_financials' with 25 rows and columns: year, region, revenue_musd, expenses_musd, profit_musd, headcount, customer_satisfaction.\nColumn 'year': mean=2023.0, min=2021.0, max=2025.0, std=1.44.\nColumn 'revenue_musd': mean=332.64, min=74.41, max=811.52, std=217.9.\nColumn 'expenses_musd': mean=212.17, min=51.01, max=507.8, std=138.1.\nColumn 'profit_musd': mean=120.47, min=23.4, max=316.14, std=85.15.\nColumn 'headcount': mean=836.0, min=199.0, max=2192.0, std=568.94.\nColumn 'customer_satisfaction': mean=4.12, min=3.61, max=4.73, std=0.33."},{"id":"company_financials_rows_0","title":"company financials (rows 0-24)","type":"csv","text":"year,region,revenue_musd,expenses_musd,profit_musd,headcount,customer_satisfaction\n2021,North America,472.88,262.8,210.08,1101,3.87\n2021,Europe,353.55,249.48,104.07,1085,3.7\n2021,Asia Pacific,284.25,158.29,125.96,643,4.21\n2021,Latin America,98.23,58.52,39.71,273,4.25\n2021,Middle East & Africa,74.41,51.01,23.4,221,3.61\n2022,North America,544.22,386.71,157.51,1310,3.79\n2022,Europe,414.92,260.33,154.59,876,3.72\n2022,Asia Pacific,328.91,226.57,102.34,976,4.48\n2022,Latin America,109.08,84.41,24.67,267,4.26\n2022,Middle East & Africa,85.9,59.47,26.43,260,4.29\n2023,North America,618.06,346.45,271.61,1405,3.95\n2023,Europe,432.33,260.93,171.4,917,3.93\n2023,Asia Pacific,370.14,234.64,135.5,904,3.85\n2023,Latin America,116.72,89.34,27.38,324,4.33\n2023,Middle East & Africa,90.68,65.08,25.6,199,4.06\n2024"},{"id":"company_financials_rows_0","title":"company financials (rows 0-24)","type":"csv","text":"America,116.72,89.34,27.38,324,4.33\n2023,Middle East & Africa,90.68,65.08,25.6,199,4.06\n2024\n\n4,135.5,904,3.85\n2023,Latin America,116.72,89.34,27.38,324,4.33\n2023,Middle East & Africa,90.68,65.08,25.6,199,4.06\n2024,North America,728.34,507.8,220.54,1943,4.42\n2024,Europe,499.96,364.21,135.75,1137,3.64\n2024,Asia Pacific,398.76,243.87,154.89,898,4.73\n2024,Latin America,135.57,84.38,51.19,377,4.07\n2024,Middle East & Africa,105.84,69.38,36.46,245,3.9\n2025,North America,811.52,495.38,316.14,2192,4.68\n2025,Europe,544.91,327.19,217.72,1742,4.21\n2025,Asia Pacific,416.16,233.4,182.76,887,4.35\n2025,Latin America,155.74,100.78,54.96,323,4.06\n2025,Middle East & Africa,124.83,83.85,40.98,395,4.63"},{"id":"quarterly_business_review","title":"quarterly business review","type":"docx","text":"Quarterly Business Review: Global Operations\nOverview\nThis quarterly business review summarizes performance across North America, Europe, Asia Pacific, Latin America, and Middle East & Africa regions, and outlines strategic priorities for the upcoming quarter.\nRegional Performance Highlights\nNorth America remains the largest revenue contributor, driven by strong enterprise renewals and expansion into mid-market accounts. Asia Pacific posted the fastest year-over-year growth rate, supported by new data center capacity and localized product offerings. Europe delivered stable performance despite currency headwinds, while Latin America and Middle East & Africa continued to be the smallest but fastest-scaling regions from a lower base.\nCost and Efficiency\nOperating expenses grew more slowly tha"},{"id":"quarterly_business_review","title":"quarterly business review","type":"docx","text":"the smallest but fastest-scaling regions from a lower base.\nCost and Efficiency\nOperating expenses grew more slowly tha\n\nthe smallest but fastest-scaling regions from a lower base.\nCost and Efficiency\nOperating expenses grew more slowly than revenue in three of five regions this quarter, reflecting continued investment in automation and shared services. Headcount growth was concentrated in customer success and engineering roles supporting renewable-energy and sustainability-related product lines.\nCustomer Satisfaction\nCustomer satisfaction scores improved modestly across most regions, with Asia Pacific recording the highest average score. Improvements were attributed to faster support response times and a redesigned onboarding process introduced earlier in the year.\nStrategic Priorities\nExpand renewable-energy procurement to reduce operating costs and emissions.\nInvest in retrieval-augmented AI tooling to a"},{"id":"quarterly_business_review","title":"quarterly business review","type":"docx","text":"renewable-energy procurement to reduce operating costs and emissions.\nInvest in retrieval-augmented AI tooling to a\n\npand renewable-energy procurement to reduce operating costs and emissions.\nInvest in retrieval-augmented AI tooling to accelerate internal research and analysis workflows.\nContinue headcount investment in customer success in high-growth regions.\nImprove cross-regional reporting consistency for financial and sustainability metrics.\nFinancial Summary Table\nRegion | YoY Revenue Growth | Profit Margin\nNorth America | 12% | 44%\nEurope | 8% | 35%\nAsia Pacific | 17% | 41%\nLatin America | 15% | 40%\nMiddle East & Africa | 14% | 38%"},{"id":"renewable_energy_paper","title":"renewable energy paper","type":"pdf","text":"[page 1]\nAdvances in Renewable Energy Storage: A Research Summary\nAbstract. Grid-scale energy storage is a critical enabling technology for the continued\nexpansion of variable renewable energy sources such as solar and wind. This summary reviews\nrecent advances in lithium-ion, flow battery, and thermal storage technologies, and\ndiscusses their implications for grid reliability and decarbonization strategy.\n1. Introduction. As solar and wind capacity has grown, the variability of these sources has\ncreated new challenges for grid operators seeking to maintain reliability while reducing\nreliance on fossil-fuel peaking plants. Energy storage systems address this variability by\nshifting generation to periods of higher demand.\n2. Lithium-Ion Storage. Lithium-ion battery costs have fallen by roug"},{"id":"renewable_energy_paper","title":"renewable energy paper","type":"pdf","text":"generation to periods of higher demand.\n2. Lithium-Ion Storage. Lithium-ion battery costs have fallen by roug\n\ny\nshifting generation to periods of higher demand.\n2. Lithium-Ion Storage. Lithium-ion battery costs have fallen by roughly 89 percent between\n2010 and 2023, driven primarily by manufacturing scale in the electric vehicle industry.\nGrid-scale lithium-ion deployments now provide multi-hour storage duration and fast response\ntimes suitable for frequency regulation as well as peak shaving.\n3. Flow Batteries. Vanadium redox flow batteries offer longer cycle life and better\nsuitability for long-duration storage (eight or more hours) compared with lithium-ion,\nthough at higher upfront capital cost per kilowatt-hour. Flow batteries are increasingly\ndeployed alongside solar farms that require extended evening discharge.\n4. Thermal Storage. Molten-salt and other thermal storage systems, often paire"},{"id":"renewable_energy_paper","title":"renewable energy paper","type":"pdf","text":"that require extended evening discharge.\n4. Thermal Storage. Molten-salt and other thermal storage systems, often paire\n\nthat require extended evening discharge.\n4. Thermal Storage. Molten-salt and other thermal storage systems, often paired with\nconcentrated solar power plants, can provide many hours of dispatchable capacity and are\nparticularly cost-effective at very large scale, though siting requirements are more\nrestrictive than for battery systems.\n5. Grid Integration Findings. Studies consistently find that combining diverse storage\ndurations (short-duration lithium-ion for frequency response, medium-duration flow\nbatteries, and long-duration thermal storage) produces more resilient and cost-effective\ngrids than relying on a single storage technology.\n6. Conclusion. Continued cost declines across all three storage categories, combined with\nsupportive policy frameworks, are expected to make storage-ba"},{"id":"renewable_energy_paper","title":"renewable energy paper","type":"pdf","text":"across all three storage categories, combined with\nsupportive policy frameworks, are expected to make storage-ba\n\neclines across all three storage categories, combined with\nsupportive policy frameworks, are expected to make storage-backed renewable generation cost-\ncompetitive with fossil fuel generation in most major markets before the end of the decade."}],"stopWords":["a","about","above","across","after","afterwards","again","against","all","almost","alone","along","already","also","although","always","am","among","amongst","amoungst","amount","an","and","another","any","anyhow","anyone","anything","anyway","anywhere","are","around","as","at","back","be","became","because","become","becomes","becoming","been","before","beforehand","behind","being","below","beside","besides","between","beyond","bill","both","bottom","but","by","call","can","cannot","cant","co","con","could","couldnt","cry","de","describe","detail","do","done","down","due","during","each","eg","eight","either","eleven","else","elsewhere","empty","enough","etc","even","ever","every","everyone","everything","everywhere","except","few","fifteen","fifty","fill","find","fire","first","five","for","former","formerly","forty","found","four","from","front","full","further","get","give","go","had","has","hasnt","have","he","hence","her","here","hereafter","hereby","herein","hereupon","hers","herself","him","himself","his","how","however","hundred","i","ie","if","in","inc","indeed","interest","into","is","it","its","itself","keep","last","latter","latterly","least","less","ltd","made","many","may","me","meanwhile","might","mill","mine","more","moreover","most","mostly","move","much","must","my","myself","name","namely","neither","never","nevertheless","next","nine","no","nobody","none","noone","nor","not","nothing","now","nowhere","of","off","often","on","once","one","only","onto","or","other","others","otherwise","our","ours","ourselves","out","over","own","part","per","perhaps","please","put","rather","re","same","see","seem","seemed","seeming","seems","serious","several","she","should","show","side","since","sincere","six","sixty","so","some","somehow","someone","something","sometime","sometimes","somewhere","still","such","system","take","ten","than","that","the","their","them","themselves","then","thence","there","thereafter","thereby","therefore","therein","thereupon","these","they","thick","thin","third","this","those","though","three","through","throughout","thru","thus","to","together","too","top","toward","towards","twelve","twenty","two","un","under","until","up","upon","us","very","via","was","we","well","were","what","whatever","when","whence","whenever","where","whereafter","whereas","whereby","wherein","whereupon","wherever","whether","which","while","whither","who","whoever","whole","whom","whose","why","will","with","within","without","would","yet","you","your","yours","yourself","yourselves"],"questionWords":["a","about","above","across","advantage","after","afterwards","again","against","all","almost","alone","along","already","also","although","always","am","among","amongst","amoungst","amount","an","and","another","any","anyhow","anyone","anything","anyway","anywhere","are","around","as","at","back","be","became","because","become","becomes","becoming","been","before","beforehand","behind","being","below","benefit","beside","besides","between","beyond","bill","both","bottom","briefly","but","by","call","can","cannot","cant","co","con","could","couldnt","cry","de","define","describe","detail","did","do","does","done","down","due","during","each","eg","eight","either","eleven","else","elsewhere","empty","enough","etc","even","ever","every","everyone","everything","everywhere","except","explain","explanation","few","fifteen","fifty","fill","find","fire","first","five","for","former","formerly","forty","found","four","from","front","full","further","get","give","go","had","has","hasnt","have","he","help","hence","her","here","hereafter","hereby","herein","hereupon","hers","herself","him","himself","his","how","however","hundred","i","ie","if","in","inc","indeed","interest","into","is","it","its","itself","keep","last","latter","latterly","least","less","ltd","made","many","may","me","mean","meaning","meanwhile","might","mill","mine","more","moreover","most","mostly","move","much","must","my","myself","name","namely","neither","never","nevertheless","next","nine","no","nobody","none","noone","nor","not","nothing","now","nowhere","of","off","often","on","once","one","only","onto","or","other","others","otherwise","our","ours","ourselves","out","over","overview","own","part","per","perhaps","please","provide","purpose","put","rather","re","role","same","see","seem","seemed","seeming","seems","serious","several","she","should","show","side","since","sincere","six","sixty","so","some","somehow","someone","something","sometime","sometimes","somewhere","still","such","summarize","system","take","tell","ten","than","that","the","their","them","themselves","then","thence","there","thereafter","thereby","therefore","therein","thereupon","these","they","thick","thin","third","this","those","though","three","through","throughout","thru","thus","to","together","too","top","toward","towards","twelve","twenty","two","un","under","until","up","upon","us","very","via","was","we","well","were","what","whatever","when","whence","whenever","where","whereafter","whereas","whereby","wherein","whereupon","wherever","whether","which","while","whither","who","whoever","whole","whom","whose","why","will","with","within","without","work","would","yet","you","your","yours","yourself","yourselves"],"presets":[{"label":"Hybrid retrieval","question":"What is hybrid retrieval?"},{"label":"Energy storage","question":"What are the advantages of vanadium redox flow batteries?"},{"label":"Financial data","question":"Summarize revenue statistics from the company financials CSV dataset."}],"evaluation":[{"question":"What is retrieval-augmented generation and why is hybrid retrieval used?","expected":["ai_research_overview"]},{"question":"How much have lithium-ion battery costs fallen and what is flow battery storage used for?","expected":["renewable_energy_paper"]},{"question":"What are the recommended steps for organizations responding to climate change?","expected":["climate_change_report"]},{"question":"Which region had the fastest year over year revenue growth in the quarterly business review?","expected":["quarterly_business_review"]},{"question":"What does a critic agent do in a multi-agent AI research system?","expected":["ai_research_overview"]},{"question":"What is the average revenue across regions in the company financials dataset?","expected":["company_financials_summary"]}],"financials":{"rows":25,"columns":7,"values":{"year":[2021,2021,2021,2021,2021,2022,2022,2022,2022,2022,2023,2023,2023,2023,2023,2024,2024,2024,2024,2024,2025,2025,2025,2025,2025],"revenue_musd":[472.88,353.55,284.25,98.23,74.41,544.22,414.92,328.91,109.08,85.9,618.06,432.33,370.14,116.72,90.68,728.34,499.96,398.76,135.57,105.84,811.52,544.91,416.16,155.74,124.83],"expenses_musd":[262.8,249.48,158.29,58.52,51.01,386.71,260.33,226.57,84.41,59.47,346.45,260.93,234.64,89.34,65.08,507.8,364.21,243.87,84.38,69.38,495.38,327.19,233.4,100.78,83.85],"profit_musd":[210.08,104.07,125.96,39.71,23.4,157.51,154.59,102.34,24.67,26.43,271.61,171.4,135.5,27.38,25.6,220.54,135.75,154.89,51.19,36.46,316.14,217.72,182.76,54.96,40.98],"headcount":[1101,1085,643,273,221,1310,876,976,267,260,1405,917,904,324,199,1943,1137,898,377,245,2192,1742,887,323,395],"customer_satisfaction":[3.87,3.7,4.21,4.25,3.61,3.79,3.72,4.48,4.26,4.29,3.95,3.93,3.85,4.33,4.06,4.42,3.64,4.73,4.07,3.9,4.68,4.21,4.35,4.06,4.63]}},"candidateLimit":8,"resultLimit":4,"bm25Weight":0.5}</script>
+<script>
+"use strict";
+
+window.createResearchEngine = function createResearchEngine(corpus) {
+  const stopWords = new Set(corpus.stopWords);
+  const questionWords = new Set(corpus.questionWords);
+  const tokenize = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  const counts = items => {
+    const result = new Map();
+    for (const item of items) result.set(item, (result.get(item) || 0) + 1);
+    return result;
+  };
+  const overlap = (terms, values) => [...terms].filter(term => values.has(term));
+  const ngrams = text => {
+    const tokens = (text.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu) || [])
+      .filter(token => !stopWords.has(token));
+    return [...tokens, ...tokens.slice(1).map((token, index) => tokens[index] + " " + token)];
+  };
+
+  function coverageTerms(text) {
+    const result = new Set();
+    for (const token of tokenize(text)) {
+      if (questionWords.has(token)) continue;
+      let word = token;
+      if (word.length > 4 && word.endsWith("ies")) word = word.slice(0, -3) + "y";
+      else if (word.length > 3 && word.endsWith("s") && !/(ss|us|is)$/.test(word)) word = word.slice(0, -1);
+      if (!questionWords.has(word)) result.add(word);
+    }
+    return result;
+  }
+
+  const docs = corpus.chunks.map(chunk => {
+    const tokens = tokenize(chunk.text);
+    const passage = chunk.text.replace(/^#{1,6}[ \t]+.*$/gm, "").replace(/\s+/g, " ").trim();
+    return {
+      ...chunk,
+      tokens,
+      termCounts: counts(tokens),
+      features: counts(ngrams(chunk.text)),
+      coverage: coverageTerms(chunk.text),
+      passage,
+      sentences: passage.replace(/([.!?])\s+/g, "$1\n").split("\n"),
+    };
+  });
+
+  function documentFrequencies(key) {
+    const frequencies = new Map();
+    for (const document of docs) {
+      for (const term of document[key].keys()) frequencies.set(term, (frequencies.get(term) || 0) + 1);
+    }
+    return frequencies;
+  }
+
+  const bm25Idf = new Map([...documentFrequencies("termCounts")].map(([term, frequency]) =>
+    [term, Math.log((docs.length - frequency + 0.5) / (frequency + 0.5))]));
+  const averageIdf = [...bm25Idf.values()].reduce((sum, weight) => sum + weight, 0) / bm25Idf.size;
+  for (const [term, weight] of bm25Idf) if (weight < 0) bm25Idf.set(term, 0.25 * averageIdf);
+  const averageLength = docs.reduce((sum, doc) => sum + doc.tokens.length, 0) / docs.length;
+  const tfidfIdf = new Map([...documentFrequencies("features")].map(([term, frequency]) =>
+    [term, Math.log((1 + docs.length) / (1 + frequency)) + 1]));
+
+  function vectorize(features) {
+    const vector = new Map();
+    let squares = 0;
+    for (const [term, frequency] of features) {
+      if (!tfidfIdf.has(term)) continue;
+      const value = frequency * tfidfIdf.get(term);
+      vector.set(term, value);
+      squares += value ** 2;
+    }
+    const length = Math.sqrt(squares);
+    for (const [term, value] of vector) vector.set(term, value / length);
+    return vector;
+  }
+
+  for (const doc of docs) doc.vector = vectorize(doc.features);
+
+  function retrieve(query) {
+    const tokens = tokenize(query);
+    const queryWords = new Set(tokens);
+    const vector = vectorize(counts(ngrams(query)));
+    const bm25 = [];
+    const tfidf = [];
+    docs.forEach((doc, index) => {
+      let sparse = 0;
+      for (const term of tokens) {
+        const freq = doc.termCounts.get(term);
+        if (freq) sparse += bm25Idf.get(term) * (freq * 2.5) /
+          (freq + 1.5 * (0.25 + 0.75 * doc.tokens.length / averageLength));
+      }
+      let dense = 0;
+      for (const [term, value] of vector) dense += value * (doc.vector.get(term) || 0);
+      if (sparse > 0) bm25.push({index, score: sparse});
+      if (dense > 0) tfidf.push({index, score: dense});
+    });
+
+    const descending = (a, b) => b.score - a.score;
+    bm25.sort(descending);
+    tfidf.sort(descending);
+    const fused = new Map();
+    for (const {index, score} of bm25.slice(0, corpus.candidateLimit)) {
+      fused.set(index, corpus.bm25Weight * score / bm25[0].score);
+    }
+    for (const {index, score} of tfidf.slice(0, corpus.candidateLimit)) {
+      fused.set(index, (fused.get(index) || 0) + (1 - corpus.bm25Weight) * score);
+    }
+
+    return [...fused].map(([index, score]) => ({index, score})).sort(descending)
+      .slice(0, Math.max(corpus.candidateLimit, corpus.resultLimit))
+      .map(({index, score}) => {
+        const document = docs[index];
+        const queryCoverage = overlap(queryWords, document.termCounts).length / Math.max(1, queryWords.size);
+        const passageCoverage = document.tokens.filter(token => queryWords.has(token)).length /
+          Math.max(1, document.tokens.length);
+        const lengthFactor = Math.max(0.5, 1 - Math.abs(document.tokens.length - 120) / 400);
+        const rerank = 0.45 * score + 0.30 * queryCoverage + 0.15 * passageCoverage + 0.10 * lengthFactor;
+        return {document, score: Math.round(rerank * 1e6) / 1e6};
+      }).sort(descending).slice(0, corpus.resultLimit).map(hit => hit.document);
+  }
+
+  function groundedPassages(question, evidence) {
+    const terms = coverageTerms(question);
+    if (!terms.size) return [];
+    const matched = evidence.map(doc => overlap(terms, doc.coverage));
+    const documentTerms = new Map();
+    evidence.forEach((doc, index) => {
+      const documentMatches = documentTerms.get(doc.id) || new Set();
+      for (const term of matched[index]) documentMatches.add(term);
+      documentTerms.set(doc.id, documentMatches);
+    });
+    return evidence.filter((doc, index) => matched[index].length && documentTerms.get(doc.id).size === terms.size);
+  }
+
+  function extract(question, evidence) {
+    const terms = new Set(tokenize(question).filter(word => !stopWords.has(word)));
+    const minimum = terms.size >= 2 ? 2 : 1;
+    const ranked = evidence.flatMap((doc, index) => doc.sentences.flatMap(sentence => {
+      const tokens = tokenize(sentence);
+      if (tokens.length < 5 || !/^\p{Lu}/u.test(sentence) || !/[.!?]$/.test(sentence)) return [];
+      const score = overlap(terms, new Set(tokens)).length;
+      return score >= minimum ? [{doc, index, sentence, score}] : [];
+    })).sort((a, b) => b.score - a.score);
+    const seen = new Set();
+    return ranked.filter(({sentence}) => {
+      if (seen.has(sentence)) return false;
+      seen.add(sentence);
+      return true;
+    }).slice(0, 2);
+  }
+
+  function financialSummary() {
+    const dataset = corpus.financials;
+    const summary = [`company_financials.csv · ${dataset.rows} rows, ${dataset.columns} columns`];
+    for (const [name, values] of Object.entries(dataset.values)) {
+      const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+      summary.push(`${name}: mean=${average.toFixed(4)}, min=${Math.min(...values)}, max=${Math.max(...values)}`);
+    }
+    return summary.join("\n");
+  }
+
+  function run(input, requireCoverage = true) {
+    const question = input.trim().replace(/\s+/g, " ");
+    if (!question || input.length > 240) throw new Error("Enter a question of 1–240 characters.");
+    const trace = [];
+    function step(name, compute) {
+      const started = performance.now();
+      const result = compute();
+      trace.push({name, duration_ms: performance.now() - started});
+      return result;
+    }
+
+    const retrieved = step("Hybrid retrieval and reranking", () => retrieve(question));
+    const evidence = requireCoverage ? step("Topic coverage check", () => groundedPassages(question, retrieved)) : retrieved;
+    const excerpts = step("Select source excerpts", () => extract(question, evidence));
+    const checked = step("Verify cited passages", () =>
+      excerpts.filter(({doc, sentence}) => doc.passage.includes(sentence)));
+    const byIndex = new Map();
+    const paragraphs = checked.map(({doc, index, sentence}) => {
+      const marker = "[" + (index + 1) + "]";
+      byIndex.set(index, {id: doc.id, marker, title: doc.title, type: doc.type.toUpperCase(), passage: doc.passage});
+      return sentence.slice(0, -1) + " " + marker + sentence.slice(-1);
+    });
+    const citations = [...byIndex].sort(([a], [b]) => a - b).map(([, citation]) => citation);
+    const needsData = citations.some(citation => citation.type === "CSV") &&
+      /\b(average|mean|median|correlation|trend|data\s?set|statistics|distribution|compare|highest|lowest|total|sum|percentage|growth|revenue|figures?)\b/i.test(question);
+    const analysis = needsData ? step("Calculate CSV summary", financialSummary) : null;
+    return {
+      question,
+      answer: paragraphs.join("\n\n") ||
+        "I could not find supporting evidence in the sample documents. Try a more specific question about the available topics.",
+      citations,
+      analysis,
+      trace,
+    };
+  }
+
+  function evaluate() {
+    const cases = corpus.evaluation.map(({question, expected}) => {
+      const index = retrieve(question).findIndex(doc => expected.includes(doc.id));
+      return {question, expected: expected.map(id => id.replaceAll("_", " ")), rank: index < 0 ? null : index + 1};
+    });
+    return {
+      found: cases.filter(entry => entry.rank !== null).length,
+      total: cases.length,
+      mrr: cases.reduce((sum, entry) => sum + (entry.rank ? 1 / entry.rank : 0), 0) / cases.length,
+      cases,
+    };
+  }
+
+  return {run, evaluate, presets: corpus.presets};
+};
+
+</script>
+<script>
+  "use strict";
+  const find = id => document.getElementById(id);
+  const research = window.createResearchEngine(JSON.parse(find("corpus-data").textContent));
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function showResult(example, activePreset = -1) {
+    for (const [position, button] of [...find("examples").children].entries()) {
+      button.setAttribute("aria-pressed", String(position === activePreset));
+    }
+
+    find("question").textContent = example.question;
+    find("analysis").hidden = !example.analysis;
+    find("analysis-output").textContent = example.analysis || "";
+
+    const citationTargets = new Map();
+    const details = example.citations.map(citation => {
+      const card = element("details");
+      card.id = "source-" + citation.marker.replace(/\D/g, "");
+      card.append(
+        element("summary", citation.marker + " " + citation.title + " (" + citation.type + ")"),
+        element("p", citation.passage),
+      );
+      citationTargets.set(citation.marker, card);
+      return card;
+    });
+    find("sources").hidden = details.length === 0;
+    find("citations").replaceChildren(...details);
+
+    const paragraphs = example.answer.split("\n\n").map(text => {
+      const paragraph = element("p");
+      for (const part of text.split(/(\[\d+\])/)) {
+        if (!citationTargets.has(part)) {
+          paragraph.append(document.createTextNode(part));
+          continue;
+        }
+        const target = citationTargets.get(part);
+        const link = element("a", part);
+        link.href = "#" + target.id;
+        link.setAttribute("aria-label", "Open cited passage " + part);
+        link.addEventListener("click", () => { target.open = true; });
+        paragraph.append(link);
+      }
+      return paragraph;
+    });
+    find("answer").replaceChildren(...paragraphs);
+
+    const trace = example.trace.map(event => {
+      const item = element("li");
+      const timing = Number.isFinite(event.duration_ms) ? event.duration_ms.toFixed(2) + " ms" : "—";
+      const timingLabel = element("span", timing);
+      timingLabel.className = "timing";
+      item.append(element("span", event.name), timingLabel);
+      return item;
+    });
+    find("trace").replaceChildren(...trace);
+  }
+
+  const questionInput = find("question-input");
+  const questionStatus = find("question-status");
+
+  find("question-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const question = questionInput.value.trim();
+    if (!question || question.length > 240) {
+      questionStatus.textContent = "Enter a question of 1 to 240 characters.";
+      questionInput.focus();
+      return;
+    }
+    questionStatus.textContent = "";
+    showResult(research.run(question));
+  });
+
+  function showPreset(index) {
+    const {question} = research.presets[index];
+    questionInput.value = question;
+    questionStatus.textContent = "";
+    showResult(research.run(question, false), index);
+  }
+
+  for (const [index, example] of research.presets.entries()) {
+    const button = element("button", example.label);
+    button.type = "button";
+    button.setAttribute("aria-controls", "research-result");
+    button.addEventListener("click", () => showPreset(index));
+    find("examples").append(button);
+  }
+
+  showPreset(0);
+  const evaluation = research.evaluate();
+  find("evaluation-score").textContent = evaluation.found + " / " + evaluation.total;
+  find("evaluation-mrr").textContent = evaluation.mrr.toFixed(4);
+  for (const entry of evaluation.cases) {
+    const row = element("tr");
+    row.append(element("td", entry.question), element("td", entry.expected.join(", ")), element("td", entry.rank ?? "Outside top four"));
+    find("evaluation-cases").append(row);
+  }
+</script>
+</body>
+</html>
