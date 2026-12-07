@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent Research Platform | Interactive walkthrough</title>
+<meta name="description" content="Inspect recorded answers, citations, and agent traces from the Multi-Agent Research Platform.">
+<style>
+  :root { color-scheme: light; --ink: #16263a; --muted: #4d6277; --line: #d6e0ea; --surface: #fff; --wash: #f2f6f9; --accent: #075f59; --accent-light: #e9f6f3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, sans-serif; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  :focus-visible { outline: 3px solid #287de0; outline-offset: 4px; }
+  button { font: inherit; }
+  .wrap { width: min(1100px, calc(100% - 2rem)); margin-inline: auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 1.6rem; padding-block: 1rem; }
+  .top strong { font-size: .88rem; letter-spacing: .04em; }
+  .top a { font-size: .88rem; font-weight: 650; }
+  .hero { background: #12293b; color: #fff; padding-block: clamp(1.8rem, 5vw, 4rem); }
+  .hero p { color: #d5e6ec; max-width: 58ch; margin: .8rem 0 0; }
+  h1, h2, h3 { line-height: 1.16; margin: 0; }
+  h1 { font-size: clamp(2rem, 6vw, 3.9rem); letter-spacing: -.055em; max-width: 21ch; }
+  h2 { font-size: clamp(1.35rem, 3.5vw, 1.85rem); letter-spacing: -.025em; }
+  h3 { font-size: 1.13rem; }
+  main { padding-block: 1.4rem 3rem; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(248px, .45fr); gap: 1rem; align-items: start; }
+  .intro { grid-column: 1 / -1; margin-bottom: .2rem; }
+  .examples { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .8rem; }
+  .examples button { cursor: pointer; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); color: var(--ink); padding: .62rem .95rem; font-weight: 650; }
+  .examples button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .examples button:hover:not([aria-pressed="true"]) { border-color: var(--accent); color: var(--accent); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .9rem; padding: clamp(1rem, 3vw, 1.5rem); }
+  .answer p { margin-block: .85rem 0; }
+  .answer a { font-weight: 700; }
+  .sources { margin-top: 1.45rem; }
+  .sources h3 { margin-bottom: .7rem; }
+  details { border-block-start: 1px solid var(--line); }
+  details:last-child { border-block-end: 1px solid var(--line); }
+  summary { padding-block: .64rem; cursor: pointer; color: var(--accent); font-weight: 650; overflow-wrap: anywhere; }
+  details p { margin: -.1rem 0 .8rem; color: var(--muted); }
+  .analysis { margin-top: 1.3rem; padding: .75rem .9rem; border-radius: .6rem; background: var(--wash); }
+  .analysis pre { margin: .5rem 0 0; font: .86rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .trace { list-style: none; padding: 0; margin: .85rem 0 0; }
+  .trace li { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; border-top: 1px solid var(--line); padding-block: .52rem; font-size: .9rem; }
+  .trace li.tool { padding-left: 1rem; }
+  .timing { white-space: nowrap; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .subtext { color: var(--muted); font-size: .9rem; margin: .35rem 0 0; }
+  .evaluation { margin-top: 1rem; }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .9rem 0 1rem; }
+  .metric { padding: .8rem .95rem; border-radius: .6rem; background: var(--accent-light); color: #0b554f; }
+  .metric strong { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .metric span { display: block; margin-top: .2rem; font-size: .86rem; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; min-width: 470px; margin-bottom: .85rem; }
+  th, td { text-align: left; padding: .5rem .65rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); }
+  th:last-child, td:last-child { white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 720px) { .workspace { grid-template-columns: minmax(0, 1fr); } .wrap { width: min(1100px, calc(100% - 1.4rem)); } .hero { padding-block: 1.8rem 2rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <strong>Interactive walkthrough</strong>
+    <a href="https://github.com/Khushii0213/multi-agent-ai-research-platform">View project on GitHub</a>
+  </div>
+  <div class="hero">
+    <div class="wrap">
+      <h1>Multi-Agent Research Platform</h1>
+      <p>Inspect recorded answers, source passages, and agent activity from the local research pipeline.</p>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript><p>Enable JavaScript to switch between the recorded sample questions.</p></noscript>
+  <section class="workspace" aria-labelledby="examples-label">
+    <div class="intro">
+      <h2 id="examples-label">Choose a sample question</h2>
+      <div id="examples" class="examples" role="group" aria-label="Recorded sample questions"></div>
+    </div>
+    <article id="recorded-result" class="panel" aria-labelledby="question">
+      <h2 id="question" aria-live="polite"></h2>
+      <div id="answer" class="answer"></div>
+      <section id="analysis" class="analysis" aria-labelledby="analysis-label" hidden>
+        <h3 id="analysis-label">Data analysis output</h3>
+        <pre id="analysis-output"></pre>
+      </section>
+      <section class="sources" aria-labelledby="citations-label">
+        <h3 id="citations-label">Cited passages</h3>
+        <div id="citations"></div>
+      </section>
+    </article>
+    <aside class="panel" aria-labelledby="trace-label">
+      <h2 id="trace-label">Agent trace</h2>
+      <p class="subtext">Steps recorded during the selected run.</p>
+      <ol id="trace" class="trace"></ol>
+    </aside>
+  </section>
+  <section class="panel evaluation" aria-labelledby="eval-label">
+    <h2 id="eval-label">Retrieval evaluation</h2>
+    <p class="subtext">Results from the six bundled test questions. Source rank measures retrieval quality.</p>
+    <div class="metrics">
+      <div class="metric"><strong id="evaluation-score"></strong><span>Expected source found in the top four</span></div>
+      <div class="metric"><strong id="evaluation-mrr"></strong><span>Mean reciprocal rank</span></div>
+    </div>
+    <details>
+      <summary>View all evaluation questions</summary>
+      <div class="table-wrap" tabindex="0" aria-label="Per-question retrieval results">
+        <table>
+          <thead><tr><th scope="col">Question</th><th scope="col">Expected source</th><th scope="col">Rank</th></tr></thead>
+          <tbody id="evaluation-cases"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script id="recorded-data" type="application/json">{"examples": [{"label": "Hybrid retrieval", "question": "What is hybrid retrieval?", "answer": "Advanced RAG pipelines typically use hybrid retrieval, combining sparse lexical methods like BM25 with dense semantic vector search, and then apply a reranking stage to select the most relevant passages before generation [1].", "citations": [{"marker": "[1]", "title": "ai research overview", "type": "MARKDOWN", "passage": "because each stage can be inspected, traced, and independently evaluated. ## Retrieval-Augmented Generation (RAG) Retrieval-Augmented Generation combines a retrieval system with a generative model so that answers are grounded in an external knowledge base rather than relying solely on parametric memory. Advanced RAG pipelines typically use hybrid retrieval, combining sparse lexical methods like BM25 with dense semantic vector search, and then apply a reranking stage to select the most relevant passages before generation. This hybrid approach captures both exact keyword matches (important for names, codes, and numbers) and semantic similarity (important for paraphrased or conceptually related queries). ## Reranking"}], "analysis": null, "trace": [{"span": "pipeline", "name": "Orchestrator", "status": "success", "duration_ms": 2.19}, {"span": "agent", "name": "ResearchAgent", "status": "success", "duration_ms": 1.46}, {"span": "agent", "name": "SynthesisAgent", "status": "success", "duration_ms": 0.37}, {"span": "llm_call", "name": "SynthesisAgent.llm", "status": "success", "duration_ms": 0.22}, {"span": "agent", "name": "CriticAgent", "status": "success", "duration_ms": 0.02}, {"span": "agent", "name": "VerificationAgent", "status": "success", "duration_ms": 0.26}]}, {"label": "Energy storage", "question": "What are the advantages of vanadium redox flow batteries?", "answer": "Vanadium redox flow batteries offer longer cycle life and better suitability for long-duration storage (eight or more hours) compared with lithium-ion, though at higher upfront capital cost per kilowatt-hour [1].\n\nFlow batteries are increasingly deployed alongside solar farms that require extended evening discharge [1].", "citations": [{"marker": "[1]", "title": "renewable energy paper", "type": "PDF", "passage": "generation to periods of higher demand. 2. Lithium-Ion Storage. Lithium-ion battery costs have fallen by roug y shifting generation to periods of higher demand. 2. Lithium-Ion Storage. Lithium-ion battery costs have fallen by roughly 89 percent between 2010 and 2023, driven primarily by manufacturing scale in the electric vehicle industry. Grid-scale lithium-ion deployments now provide multi-hour storage duration and fast response times suitable for frequency regulation as well as peak shaving. 3. Flow Batteries. Vanadium redox flow batteries offer longer cycle life and better suitability for long-duration storage (eight or more hours) compared with lithium-ion, though at higher upfront capital cost per kilowatt-hour. Flow batteries are increasingly deployed alongside solar farms that require extended evening discharge. 4. Thermal Storage. Molten-salt and other thermal storage systems, often paire"}], "analysis": null, "trace": [{"span": "pipeline", "name": "Orchestrator", "status": "success", "duration_ms": 1.81}, {"span": "agent", "name": "ResearchAgent", "status": "success", "duration_ms": 1.17}, {"span": "agent", "name": "SynthesisAgent", "status": "success", "duration_ms": 0.31}, {"span": "llm_call", "name": "SynthesisAgent.llm", "status": "success", "duration_ms": 0.24}, {"span": "agent", "name": "CriticAgent", "status": "success", "duration_ms": 0.03}, {"span": "agent", "name": "VerificationAgent", "status": "success", "duration_ms": 0.25}]}, {"label": "Financial data", "question": "Summarize revenue statistics from the company financials CSV dataset.", "answer": "CSV dataset 'company_financials' with 25 rows and columns: year, region, revenue_musd, expenses_musd, profit_musd, headcount, customer_satisfaction [1].", "citations": [{"marker": "[1]", "title": "company financials (summary)", "type": "CSV", "passage": "CSV dataset 'company_financials' with 25 rows and columns: year, region, revenue_musd, expenses_musd, profit_musd, headcount, customer_satisfaction. Column 'year': mean=2023.0, min=2021.0, max=2025.0, std=1.44. Column 'revenue_musd': mean=332.64, min=74.41, max=811.52, std=217.9. Column 'expenses_musd': mean=212.17, min=51.01, max=507.8, std=138.1. Column 'profit_musd': mean=120.47, min=23.4, max=316.14, std=85.15. Column 'headcount': mean=836.0, min=199.0, max=2192.0, std=568.94. Column 'customer_satisfaction': mean=4.12, min=3.61, max=4.73, std=0.33."}], "analysis": "Dataset `company_financials.csv`: 25 rows, 7 columns.\n  - year: mean=2023.0, min=2021.0, max=2025.0\n  - revenue_musd: mean=332.6364, min=74.41, max=811.52\n  - expenses_musd: mean=212.1708, min=51.01, max=507.8\n  - profit_musd: mean=120.4656, min=23.4, max=316.14\n  - headcount: mean=836.0, min=199.0, max=2192.0\n  - customer_satisfaction: mean=4.1196, min=3.61, max=4.73", "trace": [{"span": "pipeline", "name": "Orchestrator", "status": "success", "duration_ms": 9.31}, {"span": "agent", "name": "ResearchAgent", "status": "success", "duration_ms": 1.76}, {"span": "agent", "name": "DataAnalysisAgent", "status": "success", "duration_ms": 6.89}, {"span": "tool_call", "name": "csv_summary", "status": "success", "duration_ms": 6.86}, {"span": "agent", "name": "SynthesisAgent", "status": "success", "duration_ms": 0.32}, {"span": "llm_call", "name": "SynthesisAgent.llm", "status": "success", "duration_ms": 0.24}, {"span": "agent", "name": "CriticAgent", "status": "success", "duration_ms": 0.02}, {"span": "agent", "name": "VerificationAgent", "status": "success", "duration_ms": 0.23}]}], "evaluation": {"found": 6, "total": 6, "mrr": 0.9167, "cases": [{"question": "What is retrieval-augmented generation and why is hybrid retrieval used?", "expected": ["ai research overview"], "rank": 1}, {"question": "How much have lithium-ion battery costs fallen and what is flow battery storage used for?", "expected": ["renewable energy paper"], "rank": 1}, {"question": "What are the recommended steps for organizations responding to climate change?", "expected": ["climate change report"], "rank": 1}, {"question": "Which region had the fastest year over year revenue growth in the quarterly business review?", "expected": ["quarterly business review"], "rank": 1}, {"question": "What does a critic agent do in a multi-agent AI research system?", "expected": ["ai research overview"], "rank": 1}, {"question": "What is the average revenue across regions in the company financials dataset?", "expected": ["company financials summary"], "rank": 2}]}}</script>
+<script>
+  "use strict";
+  const recording = JSON.parse(document.getElementById("recorded-data").textContent);
+  const find = id => document.getElementById(id);
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  const traceNames = {
+    Orchestrator: "Orchestrator",
+    ResearchAgent: "Research",
+    DataAnalysisAgent: "Data analysis",
+    CalculationAgent: "Calculation",
+    SynthesisAgent: "Synthesis",
+    "SynthesisAgent.llm": "Local extractive engine",
+    CriticAgent: "Critic",
+    VerificationAgent: "Verification",
+    csv_summary: "CSV summary tool",
+  };
+
+  function showExample(index) {
+    const example = recording.examples[index];
+    for (const [position, button] of [...find("examples").children].entries()) {
+      button.setAttribute("aria-pressed", String(position === index));
+    }
+
+    find("question").textContent = example.question;
+    find("analysis").hidden = !example.analysis;
+    find("analysis-output").textContent = example.analysis || "";
+
+    const citationTargets = new Map();
+    const details = example.citations.map(citation => {
+      const card = element("details");
+      card.id = "source-" + citation.marker.replace(/\D/g, "");
+      card.append(
+        element("summary", citation.marker + " " + citation.title + " (" + citation.type + ")"),
+        element("p", citation.passage),
+      );
+      citationTargets.set(citation.marker, card);
+      return card;
+    });
+    find("citations").replaceChildren(...details);
+
+    const paragraphs = example.answer.split("\n\n").map(text => {
+      const paragraph = element("p");
+      for (const part of text.split(/(\[\d+\])/)) {
+        if (!citationTargets.has(part)) {
+          paragraph.append(document.createTextNode(part));
+          continue;
+        }
+        const target = citationTargets.get(part);
+        const link = element("a", part);
+        link.href = "#" + target.id;
+        link.setAttribute("aria-label", "Open cited passage " + part);
+        link.addEventListener("click", () => { target.open = true; });
+        paragraph.append(link);
+      }
+      return paragraph;
+    });
+    find("answer").replaceChildren(...paragraphs);
+
+    const trace = example.trace.map(event => {
+      const item = element("li");
+      if (["tool_call", "llm_call"].includes(event.span)) item.className = "tool";
+      const timing = event.duration_ms === null ? "—" : event.duration_ms.toFixed(2) + " ms";
+      const timingLabel = element("span", event.status === "success" ? timing : event.status);
+      timingLabel.className = "timing";
+      item.append(element("span", traceNames[event.name] || event.name), timingLabel);
+      return item;
+    });
+    find("trace").replaceChildren(...trace);
+  }
+
+  for (const [index, example] of recording.examples.entries()) {
+    const button = element("button", example.label);
+    button.type = "button";
+    button.setAttribute("aria-controls", "recorded-result");
+    button.addEventListener("click", () => showExample(index));
+    find("examples").append(button);
+  }
+  find("evaluation-score").textContent = recording.evaluation.found + " / " + recording.evaluation.total;
+  find("evaluation-mrr").textContent = recording.evaluation.mrr.toFixed(4);
+  for (const entry of recording.evaluation.cases) {
+    const row = element("tr");
+    row.append(element("td", entry.question), element("td", entry.expected.join(", ")), element("td", entry.rank ?? "Outside top four"));
+    find("evaluation-cases").append(row);
+  }
+  showExample(0);
+</script>
+</body>
+</html>
